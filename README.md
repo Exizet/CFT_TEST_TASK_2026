@@ -16,7 +16,7 @@
 
 ```bash
 # Клонировать репозиторий
-git clone <url>
+git clone https://github.com/Exizet/CFT_TEST_TASK_2026
 cd CFT_TEST_TASK
 
 # Запустить через Docker-compose
