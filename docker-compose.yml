@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      test-db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://cft_test_task:c3nttf1Nt39@db:5432/cft_test_task_db
+      - TEST_DATABASE_URL=postgresql+asyncpg://cft_test_task:c3nttf1Nt39@test-db:5432/cft_test_task_test_db
+    volumes:
+      - ./app:/app/app
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=cft_test_task
+      - POSTGRES_PASSWORD=c3nttf1Nt39
+      - POSTGRES_DB=cft_test_task_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cft_test_task -d cft_test_task_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  test-db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=cft_test_task
+      - POSTGRES_PASSWORD=c3nttf1Nt39
+      - POSTGRES_DB=cft_test_task_test_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - test_postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cft_test_task -d cft_test_task_test_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres_data:
+  test_postgres_data:
+
+networks:
+  app-network:
+    driver: bridge
